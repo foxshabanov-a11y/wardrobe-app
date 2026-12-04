@@ -4,6 +4,7 @@ import { collection, addDoc, query, orderBy, onSnapshot, deleteDoc, doc } from '
 import { uploadImage } from '@/lib/cloudinary';
 import { ClothingItem, ClothingType, Season, CLOTHING_TYPES, SEASONS, COLORS } from '@/types';
 import { Plus, X, Trash2, Loader2 } from 'lucide-react';
+import { extractDominantColor } from '@/lib/colorUtils';
 
 export const Wardrobe = () => {
   const [items, setItems] = useState<ClothingItem[]>([]);
@@ -13,6 +14,7 @@ export const Wardrobe = () => {
   const [type, setType] = useState<ClothingType>('top');
   const [color, setColor] = useState('#000000');
   const [season, setSeason] = useState<Season>('all');
+  const [detectingColor, setDetectingColor] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -35,9 +37,21 @@ export const Wardrobe = () => {
     return () => unsubscribe();
   }, []);
 
-  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) setSelectedFile(file);
+    if (!file) return;
+    setSelectedFile(file);
+
+    // Автоопределение цвета
+    setDetectingColor(true);
+    try {
+      const detectedColor = await extractDominantColor(file);
+      setColor(detectedColor);
+    } catch (error) {
+      console.error('Color detection error:', error);
+    } finally {
+      setDetectingColor(false);
+    }
   };
 
   const handleAdd = async () => {
@@ -151,7 +165,12 @@ export const Wardrobe = () => {
 
           {/* Цвет */}
           <div style={{ marginBottom: '12px' }}>
-            <label style={{ display: 'block', fontSize: '12px', color: '#888', marginBottom: '8px' }}>Цвет</label>
+            <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', color: '#888', marginBottom: '8px' }}>
+              Цвет
+              {detectingColor && (
+                <span style={{ fontSize: '11px', color: '#c9a0a0', fontStyle: 'italic' }}>✨ Определяю...</span>
+              )}
+            </label>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: '8px' }}>
               {COLORS.map(c => (
                 <button
