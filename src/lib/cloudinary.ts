@@ -1,5 +1,5 @@
-const CLOUD_NAME = 'ghuoad0a'; // Твой Cloud Name
-const UPLOAD_PRESET = 'wardrobe_preset'; // Имя твоего Unsigned пресета
+const CLOUD_NAME = 'ghuoad0a';
+const UPLOAD_PRESET = 'nashe-vremya';
 
 export const uploadImage = async (file: File): Promise<{ secure_url: string; public_id: string }> => {
   const formData = new FormData();
