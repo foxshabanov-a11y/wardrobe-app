@@ -1,10 +1,7 @@
+import { Wardrobe } from './pages/Wardrobe';
+
 function App() {
-  return (
-    <div style={{ padding: '20px', color: 'white', background: '#1a1a1f', minHeight: '100vh' }}>
-      <h1>Мой Гардероб</h1>
-      <p>Приложение загружается...</p>
-    </div>
-  )
+  return <Wardrobe />;
 }
 
-export default App
+export default App;
